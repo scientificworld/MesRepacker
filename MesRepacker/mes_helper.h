@@ -334,10 +334,12 @@ namespace mes_helper::loader {
 	}
 
 	void import_text() {
+		auto regexp = std::regex("\\\\n");
 		instance::sbf_write(wr_buf);
 		int32_t block_num = instance::block_start;
 		for (command& cmd : instance::cmd_array) {
 			if (text_map::get(cmd.pos, text)) {
+				text = std::regex_replace(text, regexp, "\n");
 				wr_buf.write(&cmd.key, 1);
 				uint8_t* bfstr = (uint8_t*)text.c_str();
 				size_t length = text.length();
@@ -353,7 +355,8 @@ namespace mes_helper::loader {
 			if (cmd.key == 0x3 || cmd.key == 0x4) {
 				int32_t block_pos = ++block_num * 4;
 				int32_t block_fg  = (*(int32_t*)(wr_buf.data() + block_pos));
-				int32_t bf_size   = (wr_buf.size() - instance::offset);
+				int32_t cmd_start = (*(int32_t*)(wr_buf.data()) + 1) * 4;
+				int32_t bf_size   = (wr_buf.size() - cmd_start);
 				block_fg = (block_fg & 0xff000000) | bf_size;
 				wr_buf.rewrite(block_pos, (int8_t*)&block_fg, 4);
 			}

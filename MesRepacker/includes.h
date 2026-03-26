@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <regex>
 
 // created header file
 #include "file_helper.h"
